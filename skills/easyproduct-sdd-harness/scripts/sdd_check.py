@@ -1024,6 +1024,16 @@ if OPTS['mode'] != 'changed' and sev('reviewRecord') != 'off':
                     f"`{P['reviewRecord'].get('suggestedCommand', '/speckit.analyze')}`를 돌리고 "
                     f"근거 앵커·확인 내용·checkedAt을 {rec_path}에 기록하라")
             continue
+        if rec_changed and not exists(rec_path):
+            # ⚠ **슬라이스를 접은 것이다** — 기록이 «바뀐 파일» 에는 있는데(삭제로)
+            #   디스크에는 없다. 전에는 여기서 `FileNotFoundError` 로 **검사기가
+            #   통째로 죽었고**, 화면에는 역추적만 나와 ⑦ 이 무엇을 봤는지 알 수
+            #   없었다(076 이 079 를 흡수할 때 물렸다).
+            #
+            #   ⚠ **통과로 세지 않는다** — 접은 것은 위반이 아니지만, 그 사실을
+            #   조용히 넘기면 «지우면 검사가 꺼진다» 가 된다. 흡수한 쪽이 받았는지는
+            #   ③ 결합이 본다(태그가 어디를 가리키나).
+            continue
         if rec_changed:
             text = read_text(rec_path)
             for field in P['reviewRecord'].get('fields', []):
